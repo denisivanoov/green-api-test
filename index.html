@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREEN-API Test App</title>
+  <style>
+    :root {
+      --border: #d6d6d6;
+      --border-dark: #b8b8b8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --bg: #f5f6f8;
+      --white: #ffffff;
+      --btn: #ffffff;
+      --btn-hover: #f1f5f9;
+      --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f7f7f7 0%, #eceff3 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .browser {
+      background: var(--white);
+      border: 2px solid var(--border-dark);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .browser-top {
+      height: 64px;
+      border-bottom: 2px solid var(--border-dark);
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 12px;
+    }
+
+    .dots { display: flex; gap: 8px; }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1px solid #bbb;
+    }
+    .dot.red { background: #ff6b6b; }
+    .dot.yellow { background: #ffd166; }
+    .dot.green { background: #7bd88f; }
+
+    .address-bar {
+      flex: 1;
+      height: 38px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .content {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 28px;
+      align-items: start;
+      min-height: 760px;
+    }
+
+    .left-panel { display: flex; flex-direction: column; gap: 14px; }
+    .section { display: flex; flex-direction: column; gap: 10px; }
+    .spacer { height: 10px; }
+
+    input, textarea, button {
+      font: inherit;
+    }
+
+    input, textarea, .response-box {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+    }
+
+    textarea { resize: vertical; min-height: 96px; }
+
+    button {
+      height: 52px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--btn);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: transform 0.04s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:hover { background: var(--btn-hover); }
+    button:active { transform: translateY(1px); }
+    button:disabled { cursor: wait; opacity: 0.65; }
+
+    .right-panel h2 {
+      margin: 4px 0 12px;
+      font-size: 22px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: -4px;
+    }
+
+    .response-box {
+      min-height: 660px;
+      white-space: pre-wrap;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      background: #fcfcfd;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .content { grid-template-columns: 1fr; }
+      .response-box { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="browser">
+      <div class="browser-top">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="address-bar"></div>
+      </div>
+
+      <div class="content">
+        <div class="left-panel">
+          <div class="section">
+            <input id="idInstance" type="text" placeholder="idInstance" />
+            <input id="apiTokenInstance" type="text" placeholder="ApiTokenInstance" />
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="section">
+            <button id="getSettingsBtn">getSettings</button>
+            <button id="getStateBtn">getStateInstance</button>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="section">
+            <input id="chatIdMessage" type="text" placeholder="77771234567@c.us" />
+            <textarea id="messageText" placeholder="Hello World!"></textarea>
+            <button id="sendMessageBtn">sendMessage</button>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="section">
+            <input id="chatIdFile" type="text" placeholder="77771234567@c.us" />
+            <input id="fileUrl" type="url" placeholder="https://my.site.com/img/horse.png" />
+            <button id="sendFileBtn">sendFileByUrl</button>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <h2>Ответ:</h2>
+          <div class="hint">
+            Поле только для чтения. Здесь отображается результат вызова методов GREEN-API.
+          </div>
+          <pre id="response" class="response-box" aria-live="polite" readonly>{
+  "status": "ready"
+}</pre>
+          <div class="footer-note">
+            Для <b>sendMessage</b> используется POST <code>/sendMessage</code>, для <b>sendFileByUrl</b> — POST <code>/sendFileByUrl</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const responseEl = document.getElementById('response');
+
+    const endpoints = {
+      getSettings: 'getSettings',
+      getStateInstance: 'getStateInstance',
+      sendMessage: 'sendMessage',
+      sendFileByUrl: 'sendFileByUrl'
+    };
+
+    function getCredentials() {
+      const idInstance = document.getElementById('idInstance').value.trim();
+      const apiTokenInstance = document.getElementById('apiTokenInstance').value.trim();
+
+      if (!idInstance || !apiTokenInstance) {
+        throw new Error('Заполните поля idInstance и ApiTokenInstance.');
+      }
+
+      return { idInstance, apiTokenInstance };
+    }
+
+    function buildUrl(method, { idInstance, apiTokenInstance }) {
+      return `https://api.green-api.com/waInstance${idInstance}/${method}/${apiTokenInstance}`;
+    }
+
+    function showResponse(data) {
+      responseEl.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    function extractFileName(url) {
+      try {
+        const pathname = new URL(url).pathname;
+        const part = pathname.split('/').filter(Boolean).pop();
+        return part || 'file';
+      } catch {
+        return 'file';
+      }
+    }
+
+    async function request(method, options = {}) {
+      const creds = getCredentials();
+      const url = buildUrl(method, creds);
+      showResponse({ status: 'loading', method, url });
+
+      const response = await fetch(url, options);
+      const raw = await response.text();
+
+      let payload;
+      try {
+        payload = raw ? JSON.parse(raw) : {};
+      } catch {
+        payload = raw;
+      }
+
+      if (!response.ok) {
+        throw new Error(typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2));
+      }
+
+      showResponse(payload);
+      return payload;
+    }
+
+    async function withButtonLock(button, fn) {
+      button.disabled = true;
+      try {
+        await fn();
+      } catch (error) {
+        showResponse({ error: error.message || 'Unknown error' });
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById('getSettingsBtn').addEventListener('click', function () {
+      withButtonLock(this, () => request(endpoints.getSettings, { method: 'GET' }));
+    });
+
+    document.getElementById('getStateBtn').addEventListener('click', function () {
+      withButtonLock(this, () => request(endpoints.getStateInstance, { method: 'GET' }));
+    });
+
+    document.getElementById('sendMessageBtn').addEventListener('click', function () {
+      withButtonLock(this, async () => {
+        const chatId = document.getElementById('chatIdMessage').value.trim();
+        const message = document.getElementById('messageText').value.trim();
+
+        if (!chatId || !message) {
+          throw new Error('Заполните поля chatId и message для sendMessage.');
+        }
+
+        await request(endpoints.sendMessage, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chatId, message })
+        });
+      });
+    });
+
+    document.getElementById('sendFileBtn').addEventListener('click', function () {
+      withButtonLock(this, async () => {
+        const chatId = document.getElementById('chatIdFile').value.trim();
+        const urlFile = document.getElementById('fileUrl').value.trim();
+
+        if (!chatId || !urlFile) {
+          throw new Error('Заполните поля chatId и urlFile для sendFileByUrl.');
+        }
+
+        await request(endpoints.sendFileByUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chatId,
+            urlFile,
+            fileName: extractFileName(urlFile)
+          })
+        });
+      });
+    });
+  </script>
+</body>
+</html>
